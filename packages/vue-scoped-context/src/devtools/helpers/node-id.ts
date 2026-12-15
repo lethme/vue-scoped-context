@@ -3,7 +3,7 @@ import {
     PROPERTY_NODE_SEPARATOR,
 } from '../constants';
 import type { InspectorNode } from '../types';
-import type { RegisteredContext } from 'vue-scoped-context';
+import type { RegisteredContext } from '../../core/types';
 
 export function contextNodeId(context: RegisteredContext): string {
     return `${CONTEXT_NODE_PREFIX}${context.id}`;

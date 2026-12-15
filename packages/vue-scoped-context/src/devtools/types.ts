@@ -1,4 +1,4 @@
-import type { RegisteredContext } from 'vue-scoped-context';
+import type { RegisteredContext } from '../core/types';
 
 export interface PropertyDescription {
     type: string;

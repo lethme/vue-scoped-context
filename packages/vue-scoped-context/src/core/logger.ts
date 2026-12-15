@@ -21,11 +21,9 @@ export function setContextLogLevel(level: ContextLogLevel): void {
 }
 
 /** Create a styled logger that shares verbosity with the core package. */
-export function createContextLogger(
-    packageName: 'vue-scoped-context' | 'vue-scoped-context-devtools' = 'vue-scoped-context',
-) {
-    const badge = packageName === 'vue-scoped-context' ? '[vue-scoped-context]' : '[vue-scoped-context-devtools]';
-    const style = packageName === 'vue-scoped-context' ? styles.core : styles.devtools;
+export function createContextLogger() {
+    const badge = '[vue-scoped-context]';
+    const style = styles.core;
 
     const write = (level: Exclude<ContextLogLevel, 'silent'>, method: 'error' | 'warn' | 'info' | 'debug', message: string, ...details: unknown[]) => {
         if (levels[currentLevel] < levels[level]) {

@@ -1,9 +1,8 @@
 # Vue Scoped Context
 
-A pnpm workspace containing two independently publishable Vue 3 packages:
+A pnpm workspace containing a Vue 3 package:
 
 - [`vue-scoped-context`](packages/vue-scoped-context): type-safe, subtree-scoped context utilities.
-- [`vue-scoped-context-devtools`](packages/vue-scoped-context-devtools): a Vue Devtools inspector for context instances.
 
 ## Requirements
 
@@ -20,11 +19,11 @@ pnpm typecheck
 pnpm lint
 ```
 
-See each package README for usage and API details. The packages are versioned and published separately; the DevTools package depends on the core package.
+See the package README for usage and API details. The DevTools inspector is available from the `vue-scoped-context/devtools` subpath.
 
 ## Publishing
 
-Build and validate from the workspace root, then publish the packages from their respective directories with `pnpm publish`. Publish `vue-scoped-context` before publishing a DevTools version that depends on a newer core version. Use npm trusted publishing or a narrowly scoped automation token for CI publishing.
+Build and validate from the workspace root, then publish `vue-scoped-context` from its package directory with `pnpm publish`. Use npm trusted publishing or a narrowly scoped automation token for CI publishing.
 
 ## License
 

@@ -1,6 +1,6 @@
 {
   "name": "vue-scoped-context",
-  "version": "0.1.1",
+  "version": "1.0.0",
   "description": "Type-safe, subtree-scoped context utilities for Vue 3",
   "keywords": ["vue", "vue3", "context", "scoped-context", "provide-inject", "dependency-injection", "typescript"],
   "license": "MIT",
@@ -20,6 +20,11 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
+    },
+    "./devtools": {
+      "types": "./dist/devtools.d.ts",
+      "import": "./dist/devtools.js",
+      "require": "./dist/devtools.cjs"
     }
   },
   "scripts": {
@@ -39,6 +44,9 @@
   },
   "peerDependencies": {
     "vue": "^3.3.0"
+  },
+  "dependencies": {
+    "@vue/devtools-api": "^8.2.1"
   },
   "devDependencies": {
     "@stylistic/eslint-plugin": "^5.10.0",

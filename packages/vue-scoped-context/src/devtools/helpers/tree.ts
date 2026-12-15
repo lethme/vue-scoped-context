@@ -1,4 +1,4 @@
-import type { RegisteredContext } from 'vue-scoped-context';
+import type { RegisteredContext } from '../../core/types';
 
 import { contextNodeId, propertyNodeId } from './node-id';
 import { describeValue } from './value';

@@ -1,5 +1,5 @@
 import type { App, ComponentInternalInstance } from 'vue';
-import type { RegisteredContext } from 'vue-scoped-context';
+import type { RegisteredContext } from '../../core/types';
 
 interface ComponentHighlightApi {
     getComponentInstances(app: App): Promise<Array<ComponentInternalInstance>>;
@@ -8,7 +8,7 @@ interface ComponentHighlightApi {
 }
 
 export function createHighlightProvider() {
-    let highlightTimeoutId: NodeJS.Timeout | null = null;
+    let highlightTimeoutId: ReturnType<typeof setTimeout> | null = null;
     let highlightedUID: number | null = null;
 
     function cleanup() {

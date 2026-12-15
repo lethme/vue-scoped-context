@@ -156,8 +156,14 @@ app.mount('#app');
 
 The plugin exposes `getInstances()`, `subscribe()`, and `disposeAll()`. Use a
 separate plugin instance for each Vue app and each SSR request. The optional
-[`vue-scoped-context-devtools`](../vue-scoped-context-devtools/README.md)
-package installs this registry and adds the Scoped Contexts inspector.
+`vue-scoped-context/devtools` entry installs this registry and adds the Scoped
+Contexts inspector:
+
+```ts
+import { createContextDevtoolsPlugin } from 'vue-scoped-context/devtools';
+
+app.use(createContextDevtoolsPlugin());
+```
 
 `disposeAll()` is intended for app or request teardown. If called while provider
 components are still mounted, their injections still reference the now-disposed

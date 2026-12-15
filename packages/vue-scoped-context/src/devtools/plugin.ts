@@ -1,11 +1,9 @@
 import { setupDevtoolsPlugin } from '@vue/devtools-api';
 import type { App } from 'vue';
-import {
-    createContextPlugin,
-    createContextLogger,
-    type ContextPlugin,
-    type RegisteredContext,
-} from 'vue-scoped-context';
+import { createContextPlugin } from '../core/registry';
+import { createContextLogger } from '../core/logger';
+import type { ContextPlugin } from '../core/types';
+import type { RegisteredContext } from '../core/types';
 
 import { INSPECTOR_ID, PROPERTIES_SECTION } from './constants';
 import { editProperty } from './helpers/edit-property';
@@ -14,7 +12,10 @@ import { findInspectorNode } from './helpers/node-id';
 import { toInspectorTreeNode } from './helpers/tree';
 import { describeValue } from './helpers/value';
 
-const logger = createContextLogger('vue-scoped-context-devtools');
+declare const __DEV__: boolean;
+declare const __VUE_PROD_DEVTOOLS__: boolean | undefined;
+
+const logger = createContextLogger();
 
 function getProperties(context: RegisteredContext) {
     const instance = context.instance as Record<string, unknown>;
@@ -61,6 +62,13 @@ export function createContextDevtoolsPlugin(): ContextPlugin {
 
     return {
         install(app: App) {
+            if (!(
+                __DEV__
+                || (typeof __VUE_PROD_DEVTOOLS__ !== 'undefined' && __VUE_PROD_DEVTOOLS__)
+            )) {
+                return;
+            }
+
             app.use(contextPlugin);
             logger.info('Plugin initialized; waiting for Vue Devtools.');
 
@@ -71,7 +79,7 @@ export function createContextDevtoolsPlugin(): ContextPlugin {
                     id: 'vue-scoped-context-devtools',
                     label: 'Scoped Contexts',
                     logo: '/logo.png',
-                    packageName: 'vue-scoped-context-devtools',
+                    packageName: 'vue-scoped-context',
                     app,
                     enableEarlyProxy: true,
                 },
