@@ -10,12 +10,58 @@ import type { ShallowReactive } from 'vue';
 export type ContextInstance<TContext extends object> = ShallowReactive<TContext>;
 
 /**
+ * Keyed identity helper that narrows a value against a context slot at the
+ * point of declaration, rather than at the point of return.
+ *
+ * Contextual typing flows from an expected return type *into* an object
+ * literal, so this is checked correctly:
+ *
+ * ```ts
+ * factory: () => ({
+ *     loading: ref(false),   // checked against TContext['loading']
+ * })
+ * ```
+ *
+ * …but this is not, because the value is typed before the literal is seen:
+ *
+ * ```ts
+ * factory: () => {
+ *     const loading = ref(false);  // inferred as Ref<boolean>
+ *     return { loading };          // too late to narrow
+ * }
+ * ```
+ *
+ * `prop` closes that gap. It takes the key as its first argument, so the
+ * slot's type is known at the call site, and constrains the value to match:
+ *
+ * ```ts
+ * factory: () => {
+ *     const loading = prop('loading', ref(false));  // Ref<boolean> checked
+ *     return { loading };
+ * }
+ * ```
+ *
+ * At runtime `prop` is a pure identity — it returns `value` unchanged. It
+ * performs no validation, coercion, or freezing. Its entire purpose is to
+ * anchor type inference to the declaration site, which also means callers
+ * do not need to import `TContext` to annotate a value against it — the
+ * key is sufficient.
+ *
+ * @typeParam TContext - The context shape whose keys and slot types are
+ *   consulted. This is the same `TContext` passed to `defineContext`.
+ */
+export type FactoryPropFunction<TContext extends object> = <K extends keyof TContext>(
+    key: K,
+    value: TContext[K],
+) => TContext[K];
+
+/**
  * Hooks available to factories while an instance is being built.
  *
  * Callbacks registered with {@link ContextLifecycle.onDispose} run when the
  * instance is disposed, in reverse registration order.
  */
-export interface ContextLifecycle {
+export interface ContextLifecycle<TContext extends object> {
     /**
      * Register work that must run when this instance is torn down
      * (unsubscribe, abort, close, etc.).
@@ -25,6 +71,31 @@ export interface ContextLifecycle {
      * - After disposal, it runs immediately and errors propagate to the caller.
      */
     onDispose(callback: () => void): void;
+
+    /**
+     * Declares a context prop with its type checked at the declaration site.
+     *
+     * Returns `value` unchanged. The `key` argument is used only to look up the
+     * slot's type in `TContext`; nothing is read from or written to the context.
+     * Use this when the value is declared before the factory's return object is
+     * assembled, so contextual typing from the return type would otherwise
+     * arrive too late.
+     *
+     * @param key - The context slot this value belongs to.
+     * @param value - The value to declare. Must match `TContext[K]`.
+     * @returns The same `value`, unchanged.
+     *
+     * @example
+     * ```ts
+     * const factory = ({ prop }) => {
+     *     const loading = prop('loading', ref(false));
+     *     const errors = prop('errors', ref<string[]>([]));
+     *
+     *     return { loading, errors };
+     * };
+     * ```
+     */
+    prop: FactoryPropFunction<TContext>;
 }
 
 /**
@@ -52,7 +123,7 @@ export interface DefineContextOptions<TContext extends object> {
      * `watch` / `computed` / `onScopeDispose` created here are tied to
      * this instance rather than the caller.
      */
-    factory: (lifecycle: ContextLifecycle) => TContext;
+    factory: (lifecycle: ContextLifecycle<TContext>) => TContext;
 }
 
 /**
@@ -67,7 +138,7 @@ export interface CreateContextOptions<TContext extends object> {
      */
     factory?: (
         defaults: Readonly<TContext>,
-        lifecycle: ContextLifecycle,
+        lifecycle: ContextLifecycle<TContext>,
     ) => Partial<TContext>;
 }
 

@@ -111,7 +111,7 @@ export function defineContext<TContext extends object>(
         // Detached scope: creation must not attach to the caller's scope.
         // Lifetime is either explicit (`dispose`) or bound later in `provide`.
         const scope = effectScope(true);
-        const { state, lifecycle } = createInstanceState(scope);
+        const { state, lifecycle } = createInstanceState<TContext>(scope);
 
         try {
             const instance = scope.run(() => {
@@ -167,6 +167,7 @@ export function defineContext<TContext extends object>(
 
             if (errors.length > 0) {
                 logger.error(`Failed to create "${name}" context.`, cause, ...errors);
+
                 throw new ContextLifecycleError(
                     'create',
                     errors,

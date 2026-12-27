@@ -14,10 +14,20 @@ subtree.
 ## Install
 
 ```sh
+npm i vue-scoped-context
+```
+
+```sh
+yarn add vue-scoped-context
+```
+
+```sh
 pnpm add vue-scoped-context
 ```
 
 ## Quick start
+
+> The examples below infer TContext from the factory. Once you use `prop` or need the interface elsewhere, define the shape explicitly — see Typed defaults with `prop`.
 
 Define the context shape and its per-instance defaults in one place:
 
@@ -74,7 +84,8 @@ Use `tryUse()` when absence is expected; it returns `undefined` instead.
 
 Defines a context with a unique injection key. Definitions with the same name
 are still distinct contexts. `options.factory` is required and runs once per
-instance. It receives a lifecycle object for registering cleanup callbacks.
+instance. It receives a lifecycle object: `prop` declares a typed default,
+and `onDispose` registers a cleanup callback.
 
 ```ts
 const User = defineContext({
@@ -91,6 +102,55 @@ The factory must return a plain object (an object literal or null-prototype
 object). Class instances and objects with custom prototypes are rejected,
 because context creation copies own enumerable properties into a new reactive
 object.
+
+### Typed defaults with `prop`
+
+`prop(key, value)` declares a default for a context slot and returns `value`
+unchanged. It exists so the slot's type is checked where the value is written,
+not where it is placed into the returned object. Use it when a default has to
+be stored in a variable first — most commonly when one default depends on
+another:
+
+```ts
+interface FormContext {
+  count: Ref<number>;
+  doubled: ComputedRef<number>;
+}
+
+const Form = defineContext<FormContext>({
+  name: 'Form',
+  factory: ({ prop }) => {
+    const count = prop('count', ref(0));
+    const doubled = prop('doubled', computed(() => count.value * 2));
+    
+    return { count, doubled };
+  },
+});
+```
+
+`prop` is a pure identity at runtime: it performs no validation, coercion, or
+freezing. Its only job is to anchor type inference to the declaration site,
+so a wrong value is reported on the line that has the bug rather than three
+lines later on the `return`.
+
+`prop` requires an explicit `TContext` — pass it as the type argument to
+`defineContext` (as above) or annotate a factory's return type. Without that,
+the slot types widen to the constraint and `prop` stops narrowing.
+
+For defaults that can be written directly in the returned object literal,
+contextual typing already checks them, and `prop` is not needed:
+
+```ts
+const Counter = defineContext({
+  name: 'Counter',
+  factory: () => ({
+    count: ref(0), // checked against the inferred shape
+  }),
+});
+```
+
+Both the definition factory and the per-instance `create({ factory })`
+override factory receive the same `prop` helper.
 
 ### `create(options?)`
 

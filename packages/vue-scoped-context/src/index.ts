@@ -18,5 +18,6 @@ export type {
     CreateContextOptions,
     DefineContextOptions,
     RegisteredContext,
+    FactoryPropFunction,
 } from './core/types';
 export type { ContextLogLevel } from './core/logger';

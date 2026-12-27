@@ -23,9 +23,9 @@ export interface ContextInstanceState {
     registration?: ContextRegistration;
 }
 
-export function createInstanceState(scope: EffectScope): {
+export function createInstanceState<TContext extends object>(scope: EffectScope): {
     state: ContextInstanceState;
-    lifecycle: ContextLifecycle;
+    lifecycle: ContextLifecycle<TContext>;
 } {
     const state: ContextInstanceState = {
         scope,
@@ -35,7 +35,14 @@ export function createInstanceState(scope: EffectScope): {
         provided: false,
     };
 
-    const lifecycle: ContextLifecycle = {
+    function prop<K extends keyof TContext>(
+        key: K,
+        value: TContext[K],
+    ): TContext[K] {
+        return value;
+    }
+
+    const lifecycle: ContextLifecycle<TContext> = {
         onDispose(callback) {
             if (state.status === 'active') {
                 state.cleanups.push(callback);
@@ -60,6 +67,7 @@ export function createInstanceState(scope: EffectScope): {
             // its error, so the error is propagated to the caller.
             callback();
         },
+        prop,
     };
 
     return {

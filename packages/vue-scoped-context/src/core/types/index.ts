@@ -4,6 +4,7 @@ export type {
     ContextLifecycle,
     CreateContextOptions,
     DefineContextOptions,
+    FactoryPropFunction,
 } from './context';
 
 export type {
