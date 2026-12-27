@@ -1,6 +1,6 @@
 {
   "name": "vue-scoped-context",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Type-safe, subtree-scoped context utilities for Vue 3",
   "keywords": ["vue", "vue3", "context", "scoped-context", "provide-inject", "dependency-injection", "typescript"],
   "license": "MIT",
