@@ -13,16 +13,22 @@ subtree.
 
 ## Install
 
+With npm:
+
 ```sh
 npm i vue-scoped-context
 ```
 
-```sh
-yarn add vue-scoped-context
-```
+With pnpm:
 
 ```sh
 pnpm add vue-scoped-context
+```
+
+With yarn:
+
+```sh
+yarn add vue-scoped-context
 ```
 
 ## Quick start
@@ -175,6 +181,10 @@ Both must be called during component `setup()`. `provide(instance)` provides an
 existing instance; `provideNew()` creates and provides one. The provider
 component owns the instance lifetime, so unmounting that component disposes it.
 An instance can only be provided once.
+
+> For most use cases, `provideNew()` is the intended entry point.
+> Use `create()` and `provide()` separately only when you need the instance before providing it
+> or when the instance is not meant to be provided at all and will be disposed manually.
 
 ### `use()` and `tryUse()`
 
